@@ -4,6 +4,29 @@ A human-in-the-loop AI agent that finds money a SaaS company earned but never bi
 
 **Stack:** LangGraph · LangChain · Groq · FastAPI · Streamlit · SQLite
 
+## At a glance
+
+| | |
+|---|---|
+| **Problem** | Revenue a SaaS company earned but never billed goes unnoticed because nobody reconciles usage against invoices |
+| **Approach** | An agent investigates billing data with read-only tools, computes every amount in deterministic Python, and proposes fixes |
+| **Safety** | Nothing writes to billing until a named approver resumes the graph; every action lands in an audit log |
+| **Result on seed data** | 17 anomalies, $2,557.60 of lost revenue, 9 proposed actions |
+| **Quality** | 137 tests passing, all runnable offline with a fake model |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[Analyst] --> I[investigate<br/>LLM + read-only tools]
+    I --> A[analyze<br/>Decimal math in Python]
+    A --> H{human_approval<br/>interrupt}
+    H -- approved --> E[execute<br/>only writing node]
+    H -- rejected --> R[report]
+    E --> R
+    R --> L[(Audit log + SQLite checkpoints)]
+```
+
 | | |
 |---|---|
 | UI | Streamlit, http://localhost:8501 |
